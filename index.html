@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kasir & Data Cuci Steam Motor/Mobil</title>
+
+  <!-- Font smooth -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- SheetJS (Export XLSX) - butuh internet saat pertama load -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#05070d;
+      --text:#f2f4ff;
+      --muted:#b8bfd6;
+      --line:rgba(255,255,255,.10);
+      --danger:#ff4d6d;
+      --ok:#2ee59d;
+      --warn:#ffd166;
+      --shadow: 0 14px 40px rgba(0,0,0,.45);
+    }
+
+    *{box-sizing:border-box}
+    html, body{height:100%}
+
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+
+      background:
+        radial-gradient(1100px 700px at 15% 0%, rgba(255,255,255,.14), transparent 60%),
+        radial-gradient(900px 600px at 85% 10%, rgba(255,255,255,.10), transparent 55%),
+        radial-gradient(700px 500px at 50% 110%, rgba(255,255,255,.08), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%),
+        var(--bg);
+      min-height:100vh;
+    }
+
+    header{
+      padding:18px 16px 0;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    .title{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+    h1{margin:0;font-size:22px;letter-spacing:.2px;font-weight:900;}
+
+    .wrap{max-width:1100px;margin:12px auto 28px;padding:0 16px;}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    .topbar{
+      display:flex;
+      gap:10px;
+      padding:12px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+    .tabbtn{
+      appearance:none;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      transition:.15s ease;
+    }
+    .tabbtn:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.40)}
+    .tabbtn.active{border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.10);}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+
+    button, .btn{
+      appearance:none;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      transition:.15s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-family: inherit;
+    }
+    button:hover, .btn:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.45)}
+    .btn-primary{border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.10)}
+    .btn-danger{border-color: rgba(255,77,109,.7); background: rgba(255,77,109,.14)}
+    .btn-ok{border-color: rgba(46,229,157,.7); background: rgba(46,229,157,.12)}
+
+    .content{padding:14px;}
+    .grid{display:grid;grid-template-columns: 1.2fr .8fr;gap:14px;}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+    .panel{
+      background: rgba(0,0,0,.20);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+    }
+    .panel h3{margin:0 0 10px;font-size:15px;letter-spacing:.2px;font-weight:900;}
+    .row{display:grid;grid-template-columns: 1fr 1fr;gap:10px;margin-bottom:10px;}
+    @media (max-width:520px){.row{grid-template-columns:1fr}}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:900;}
+
+    input, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 11px;
+      border-radius:12px;
+      outline:none;
+      font-weight:800;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus{
+      border-color: rgba(255,255,255,.45);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.10);
+    }
+    textarea{min-height:84px; resize:vertical;}
+    .hidden{display:none !important}
+    .small{font-size:12px}
+    .right{text-align:right}
+    .muted{color:var(--muted)}
+
+    input[readonly]{
+      opacity: .95;
+      background: rgba(255,255,255,.02);
+    }
+
+    /* Custom Select */
+    .cselect{position:relative}
+    .cselect-btn{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 11px;
+      border-radius:12px;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+    }
+    .cselect-btn:focus{
+      outline:none;
+      border-color: rgba(255,255,255,.45);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.10);
+    }
+    .cselect-arrow{
+      width:10px;height:10px;
+      border-right:2px solid rgba(255,255,255,.75);
+      border-bottom:2px solid rgba(255,255,255,.75);
+      transform: rotate(45deg);
+      margin-top:-2px;
+      flex:0 0 auto;
+    }
+    .cselect.open .cselect-arrow{transform: rotate(-135deg); margin-top:3px;}
+    .cselect-menu{
+      position:absolute;
+      left:0; right:0;
+      top:calc(100% + 8px);
+      background:#fff;
+      color:#111;
+      border:1px solid rgba(0,0,0,.12);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      max-height:260px;
+      overflow:auto;
+      z-index:9999;
+      padding:8px;
+    }
+    .cselect-item{
+      padding:12px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:900;
+      color:#111;
+    }
+    .cselect-item:hover{background:#efefef}
+    .cselect-item.active{background:#111;color:#fff} /* highlight hitam */
+
+    select.native-hidden{
+      position:absolute !important;
+      opacity:0 !important;
+      pointer-events:none !important;
+      width:1px !important;
+      height:1px !important;
+      left:-9999px !important;
+      top:-9999px !important;
+    }
+
+    /* Table */
+    table{width:100%;border-collapse: collapse;border-radius:12px;overflow:hidden;border:1px solid var(--line);background: rgba(255,255,255,.02);}
+    th, td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top;}
+    th{color:var(--muted);font-weight:900;background: rgba(255,255,255,.03);position:sticky;top:0;z-index:1;}
+    tbody tr:hover{background: rgba(255,255,255,.06)}
+    .table-wrap{max-height: 420px;overflow:auto;border-radius:12px;border:1px solid var(--line);}
+
+    .pill{
+      display:inline-flex;align-items:center;
+      padding:4px 9px;border-radius:999px;
+      font-weight:900;font-size:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+    }
+    .pill.cash{border-color: rgba(46,229,157,.7); background: rgba(46,229,157,.12)}
+    .pill.qris{border-color: rgba(255,209,102,.8); background: rgba(255,209,102,.16); color:#111}
+    .pill.transfer{border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.08)}
+    .pill.utang{border-color: rgba(255,77,109,.75); background: rgba(255,77,109,.14)}
+    .pill.kind{border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.08)}
+
+    .stats{display:grid;grid-template-columns: 1fr 1fr;gap:10px;}
+    .stat{border:1px solid var(--line);border-radius:14px;padding:12px;background: rgba(255,255,255,.03);}
+    .stat .k{color:var(--muted);font-size:12px;margin-bottom:6px;font-weight:900;}
+    .stat .v{font-size:18px;font-weight:900;letter-spacing:.2px;}
+
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:10px;}
+    .search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .search input{max-width:360px}
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:900;
+      font-size:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+    }
+    .badge.ok{border-color: rgba(46,229,157,.7); background: rgba(46,229,157,.12)}
+    .badge.warn{border-color: rgba(255,209,102,.8); background: rgba(255,209,102,.16); color:#111}
+    .badge.bad{border-color: rgba(255,77,109,.75); background: rgba(255,77,109,.14)}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="title">
+      <h1>Kasir & Data Cuci Steam Motor/Mobil</h1>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <div class="tabs">
+          <button class="tabbtn active" data-tab="input">🧾 Input</button>
+          <button class="tabbtn" data-tab="data">📋 Data</button>
+          <button class="tabbtn" data-tab="laporan">📈 Laporan</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn-ok" id="btnExportXlsx">⬇️ Export Excel (XLSX)</button>
+          <button class="btn-danger" id="btnResetAll">🧨 Reset Semua Data</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- TAB: INPUT -->
+        <section id="tab-input">
+          <div class="grid">
+            <div class="panel">
+              <h3>Input Transaksi</h3>
+
+              <div class="row">
+                <div>
+                  <label>Tanggal & Jam</label>
+                  <input id="tanggal" type="datetime-local" />
+                </div>
+                <div>
+                  <label>Jenis Kendaraan</label>
+                  <div class="cselect">
+                    <select id="jenis" class="native-hidden">
+                      <option value="Motor" selected>Motor</option>
+                      <option value="Mobil">Mobil</option>
+                    </select>
+                    <button type="button" class="cselect-btn">
+                      <span class="cselect-label">Motor</span>
+                      <span class="cselect-arrow" aria-hidden="true"></span>
+                    </button>
+                    <div class="cselect-menu hidden"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>No Polisi (Plat)</label>
+                  <input id="plat" type="text" placeholder="Contoh: B 1234 XYZ" />
+                </div>
+                <div>
+                  <label>Nama Pelanggan (opsional)</label>
+                  <input id="nama" type="text" placeholder="Contoh: Pak Andi" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Paket / Layanan</label>
+                  <div class="cselect">
+                    <select id="paket" class="native-hidden">
+                      <option value="Steam Standar" selected>Steam Standar</option>
+                      <option value="Steam + Wax">Steam + Wax</option>
+                      <option value="Detailing Ringan">Detailing Ringan</option>
+                      <option value="Detailing Full">Detailing Full</option>
+                      <option value="Cuci Salju">Cuci Salju</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                    <button type="button" class="cselect-btn">
+                      <span class="cselect-label">Steam Standar</span>
+                      <span class="cselect-arrow" aria-hidden="true"></span>
+                    </button>
+                    <div class="cselect-menu hidden"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Harga (Rp)</label>
+                  <input id="harga" type="number" min="0" step="1000" placeholder="Contoh: 30000" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Pembayaran</label>
+                  <div class="cselect">
+                    <select id="bayar" class="native-hidden">
+                      <option value="Cash" selected>Cash</option>
+                      <option value="QRIS">QRIS</option>
+                      <option value="Transfer">Transfer</option>
+                      <option value="Utang">Utang</option>
+                    </select>
+                    <button type="button" class="cselect-btn">
+                      <span class="cselect-label">Cash</span>
+                      <span class="cselect-arrow" aria-hidden="true"></span>
+                    </button>
+                    <div class="cselect-menu hidden"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Status</label>
+                  <div class="cselect">
+                    <select id="status" class="native-hidden">
+                      <option value="Selesai" selected>Selesai</option>
+                      <option value="Proses">Proses</option>
+                      <option value="Batal">Batal</option>
+                    </select>
+                    <button type="button" class="cselect-btn">
+                      <span class="cselect-label">Selesai</span>
+                      <span class="cselect-arrow" aria-hidden="true"></span>
+                    </button>
+                    <div class="cselect-menu hidden"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- UANG DITERIMA + KEMBALIAN -->
+              <div class="row">
+                <div>
+                  <label>Uang Diterima (Rp) - khusus Cash</label>
+                  <input id="diterima" type="number" min="0" step="1000" placeholder="Contoh: 100000" />
+                </div>
+                <div>
+                  <label>Kembalian</label>
+                  <input id="kembalian" type="text" readonly value="Rp 0" />
+                  <div id="infoBayar" class="small muted" style="margin-top:6px;"></div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Catatan (opsional)</label>
+                  <textarea id="catatan" placeholder="Contoh: minta bersihin velg, parfum lemon, dll"></textarea>
+                </div>
+                <div>
+                  <label>Preset Harga Cepat</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                    <button type="button" class="btn" data-preset="Motor|Steam Standar|20000">Motor • Standar 20k</button>
+                    <button type="button" class="btn" data-preset="Motor|Steam + Wax|30000">Motor • Wax 30k</button>
+                    <button type="button" class="btn" data-preset="Mobil|Steam Standar|50000">Mobil • Standar 50k</button>
+                    <button type="button" class="btn" data-preset="Mobil|Steam + Wax|70000">Mobil • Wax 70k</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                <button class="btn-primary" id="btnSimpan">✅ Simpan Transaksi</button>
+                <button class="btn" id="btnResetForm" type="button">♻️ Reset Form</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Ringkasan Cepat</h3>
+              <div class="stats">
+                <div class="stat"><div class="k">Transaksi Hari Ini</div><div class="v" id="stTodayCount">0</div></div>
+                <div class="stat"><div class="k">Omzet Hari Ini</div><div class="v" id="stTodayRevenue">Rp 0</div></div>
+                <div class="stat"><div class="k">Total Transaksi</div><div class="v" id="stTotalCount">0</div></div>
+                <div class="stat"><div class="k">Total Omzet</div><div class="v" id="stTotalRevenue">Rp 0</div></div>
+              </div>
+              <div style="margin-top:12px; border-top:1px solid var(--line); padding-top:12px;">
+                <div class="small muted">Omzet menghitung status <b>Selesai</b>.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: DATA -->
+        <section id="tab-data" class="hidden">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="search">
+                <input id="q" type="text" placeholder="Cari: plat / nama / paket / catatan..." />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-ok" id="btnExportXlsx2">⬇️ Export XLSX</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:160px;">Tanggal</th>
+                    <th style="min-width:90px;">Jenis</th>
+                    <th style="min-width:120px;">Plat</th>
+                    <th style="min-width:150px;">Nama</th>
+                    <th style="min-width:160px;">Paket</th>
+                    <th class="right" style="min-width:110px;">Harga</th>
+                    <th class="right" style="min-width:120px;">Diterima</th>
+                    <th class="right" style="min-width:120px;">Kembalian</th>
+                    <th style="min-width:110px;">Bayar</th>
+                    <th style="min-width:110px;">Status</th>
+                    <th style="min-width:240px;">Catatan</th>
+                    <th style="min-width:160px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: LAPORAN -->
+        <section id="tab-laporan" class="hidden">
+          <div class="panel">
+            <h3>Laporan (Hari ini)</h3>
+            <p class="muted small">Rekap transaksi status <b>Selesai</b> hari ini.</p>
+            <div class="stats">
+              <div class="stat"><div class="k">Selesai Hari Ini</div><div class="v" id="rpCount">0</div></div>
+              <div class="stat"><div class="k">Omzet Hari Ini</div><div class="v" id="rpRevenue">Rp 0</div></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LS_KEY = "steamwash_transactions_full_kembalian";
+
+    const rupiah = (n) => new Intl.NumberFormat("id-ID", {
+      style:"currency", currency:"IDR", maximumFractionDigits:0
+    }).format(Number(n||0));
+
+    const pad2 = (x) => String(x).padStart(2,"0");
+    const toLocalDatetimeValue = (d=new Date()) => {
+      const yyyy = d.getFullYear();
+      const mm = pad2(d.getMonth()+1);
+      const dd = pad2(d.getDate());
+      const hh = pad2(d.getHours());
+      const mi = pad2(d.getMinutes());
+      return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+    };
+    const formatDatetime = (iso) => {
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    };
+    const toYMD = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+
+    function loadData(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){ return []; }
+    }
+    function saveData(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+    let data = loadData();
+
+    // Custom Select
+    function initCustomSelect(root){
+      const native = root.querySelector("select");
+      const btn = root.querySelector(".cselect-btn");
+      const label = root.querySelector(".cselect-label");
+      const menu = root.querySelector(".cselect-menu");
+
+      const opts = [...native.options].map(o => ({ value:o.value, text:o.text, selected:o.selected }));
+      menu.innerHTML = opts.map(o => `
+        <div class="cselect-item ${o.selected ? "active":""}" data-value="${encodeURIComponent(o.value)}">
+          ${o.text}
+        </div>
+      `).join("");
+
+      label.textContent = native.options[native.selectedIndex]?.text || opts[0]?.text || "";
+
+      function close(){
+        root.classList.remove("open");
+        menu.classList.add("hidden");
+      }
+      function open(){
+        document.querySelectorAll(".cselect.open").forEach(x=>{
+          if(x!==root){
+            x.classList.remove("open");
+            x.querySelector(".cselect-menu")?.classList.add("hidden");
+          }
+        });
+        root.classList.add("open");
+        menu.classList.remove("hidden");
+      }
+
+      btn.addEventListener("click", (e)=>{
+        e.stopPropagation();
+        root.classList.contains("open") ? close() : open();
+      });
+
+      menu.addEventListener("click", (e)=>{
+        const item = e.target.closest(".cselect-item");
+        if(!item) return;
+
+        const value = decodeURIComponent(item.dataset.value);
+        native.value = value;
+        native.dispatchEvent(new Event("change", { bubbles:true }));
+
+        menu.querySelectorAll(".cselect-item").forEach(x=>x.classList.remove("active"));
+        item.classList.add("active");
+
+        const opt = [...native.options].find(o=>o.value===value);
+        label.textContent = opt ? opt.text : value;
+
+        close();
+      });
+    }
+
+    function initAllCustomSelects(){
+      document.querySelectorAll(".cselect").forEach(initCustomSelect);
+
+      document.addEventListener("click", ()=>{
+        document.querySelectorAll(".cselect.open").forEach(x=>{
+          x.classList.remove("open");
+          x.querySelector(".cselect-menu")?.classList.add("hidden");
+        });
+      });
+
+      window.addEventListener("scroll", ()=>{
+        document.querySelectorAll(".cselect.open").forEach(x=>{
+          x.classList.remove("open");
+          x.querySelector(".cselect-menu")?.classList.add("hidden");
+        });
+      }, true);
+    }
+
+    function syncAllCustomLabels(){
+      document.querySelectorAll(".cselect").forEach(root=>{
+        const native = root.querySelector("select");
+        const label = root.querySelector(".cselect-label");
+        const menu = root.querySelector(".cselect-menu");
+        if(!native || !label || !menu) return;
+
+        label.textContent = native.options[native.selectedIndex]?.text || "";
+        menu.querySelectorAll(".cselect-item").forEach(x=>x.classList.remove("active"));
+
+        const active = menu.querySelector(`.cselect-item[data-value="${encodeURIComponent(native.value)}"]`);
+        if(active) active.classList.add("active");
+      });
+    }
+
+    // Elements
+    const tabBtns = document.querySelectorAll(".tabbtn");
+    const tabInput = document.getElementById("tab-input");
+    const tabData = document.getElementById("tab-data");
+    const tabReport = document.getElementById("tab-laporan");
+
+    const tanggal = document.getElementById("tanggal");
+    const jenis = document.getElementById("jenis");
+    const paket = document.getElementById("paket");
+    const bayar = document.getElementById("bayar");
+    const status = document.getElementById("status");
+    const plat = document.getElementById("plat");
+    const nama = document.getElementById("nama");
+    const harga = document.getElementById("harga");
+    const catatan = document.getElementById("catatan");
+
+    const diterima = document.getElementById("diterima");
+    const kembalian = document.getElementById("kembalian");
+    const infoBayar = document.getElementById("infoBayar");
+
+    const btnSimpan = document.getElementById("btnSimpan");
+    const btnResetForm = document.getElementById("btnResetForm");
+    const btnResetAll = document.getElementById("btnResetAll");
+    const btnExportXlsx = document.getElementById("btnExportXlsx");
+    const btnExportXlsx2 = document.getElementById("btnExportXlsx2");
+
+    const stTodayCount = document.getElementById("stTodayCount");
+    const stTodayRevenue = document.getElementById("stTodayRevenue");
+    const stTotalCount = document.getElementById("stTotalCount");
+    const stTotalRevenue = document.getElementById("stTotalRevenue");
+
+    const tbody = document.getElementById("tbody");
+    const q = document.getElementById("q");
+    const rpCount = document.getElementById("rpCount");
+    const rpRevenue = document.getElementById("rpRevenue");
+
+    // Tabs
+    function showTab(name){
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      tabInput.classList.toggle("hidden", name !== "input");
+      tabData.classList.toggle("hidden", name !== "data");
+      tabReport.classList.toggle("hidden", name !== "laporan");
+      if(name==="data") renderTable();
+      if(name==="laporan") updateReport();
+      updateStats();
+    }
+    tabBtns.forEach(btn => btn.addEventListener("click", ()=> showTab(btn.dataset.tab)));
+
+    // Hitung kembalian
+    function hitungKembalian(){
+      const h = Number(harga.value || 0);
+      const d = Number(diterima.value || 0);
+      const metode = bayar.value;
+
+      kembalian.value = rupiah(0);
+      infoBayar.textContent = "";
+
+      if(metode !== "Cash"){
+        diterima.value = "";
+        infoBayar.textContent = "Non-cash tidak memakai kembalian.";
+        return;
+      }
+
+      if(!h){
+        infoBayar.textContent = "Isi harga dulu.";
+        return;
+      }
+      if(!d){
+        infoBayar.textContent = "Masukkan uang diterima.";
+        return;
+      }
+
+      const selisih = d - h;
+
+      if(selisih > 0){
+        kembalian.value = rupiah(selisih);
+        infoBayar.textContent = "Kembalian siap diberikan.";
+      } else if(selisih === 0){
+        kembalian.value = rupiah(0);
+        infoBayar.textContent = "Uang pas.";
+      } else {
+        kembalian.value = rupiah(0);
+        infoBayar.textContent = `Uang kurang: ${rupiah(Math.abs(selisih))}`;
+      }
+    }
+
+    harga.addEventListener("input", hitungKembalian);
+    diterima.addEventListener("input", hitungKembalian);
+    bayar.addEventListener("change", ()=>{
+      hitungKembalian();
+    });
+
+    // Init
+    function resetForm(){
+      tanggal.value = toLocalDatetimeValue(new Date());
+      jenis.value = "Motor";
+      paket.value = "Steam Standar";
+      bayar.value = "Cash";
+      status.value = "Selesai";
+
+      plat.value = "";
+      nama.value = "";
+      harga.value = "";
+      catatan.value = "";
+
+      diterima.value = "";
+      kembalian.value = rupiah(0);
+      infoBayar.textContent = "";
+
+      syncAllCustomLabels();
+      hitungKembalian();
+      plat.focus();
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const [j, p, h] = b.dataset.preset.split("|");
+        jenis.value = j;
+        paket.value = p;
+        harga.value = Number(h);
+        syncAllCustomLabels();
+        hitungKembalian();
+      });
+    });
+
+    // CRUD
+    function addTransaction(){
+      const tgl = tanggal.value;
+      const pl = plat.value.trim();
+      const hg = Number(harga.value || 0);
+
+      if(!tgl){ alert("Tanggal & jam belum diisi."); return; }
+      if(!pl){ alert("No polisi (plat) wajib diisi."); plat.focus(); return; }
+      if(hg <= 0){ alert("Harga harus diisi (lebih dari 0)."); harga.focus(); return; }
+
+      if(bayar.value === "Cash"){
+        const d = Number(diterima.value || 0);
+        if(d <= 0){
+          alert("Untuk Cash, isi Uang Diterima.");
+          diterima.focus();
+          return;
+        }
+      }
+
+      const uangDiterima = (bayar.value === "Cash") ? Number(diterima.value || 0) : 0;
+      const uangKembalian = (bayar.value === "Cash") ? Math.max(0, uangDiterima - hg) : 0;
+
+      const item = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+        tanggal: tgl,
+        jenis: jenis.value,
+        plat: pl,
+        nama: nama.value.trim(),
+        paket: paket.value,
+        harga: hg,
+        bayar: bayar.value,
+        uangDiterima,
+        kembalian: uangKembalian,
+        status: status.value,
+        catatan: catatan.value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      data.unshift(item);
+      saveData(data);
+      updateStats();
+      renderTable();
+      updateReport();
+      resetForm();
+      alert("Transaksi tersimpan ✅");
+    }
+
+    function deleteTransaction(id){
+      if(!confirm("Hapus transaksi ini?")) return;
+      data = data.filter(x=>x.id!==id);
+      saveData(data);
+      updateStats();
+      renderTable();
+      updateReport();
+    }
+
+    function pillForJenis(j){
+      return `<span class="pill kind">${j}</span>`;
+    }
+    function pillForBayar(b){
+      const cls = (b === "Cash") ? "cash" : (b === "QRIS") ? "qris" : (b === "Transfer") ? "transfer" : "utang";
+      return `<span class="pill ${cls}">${b}</span>`;
+    }
+
+    function getFiltered(){
+      const text = (q?.value||"").trim().toLowerCase();
+      return data.filter(x=>{
+        if(!text) return true;
+        const hay = `${x.plat} ${x.nama} ${x.paket} ${x.bayar} ${x.status} ${x.catatan}`.toLowerCase();
+        return hay.includes(text);
+      });
+    }
+
+    function renderTable(){
+      const rows = getFiltered();
+      tbody.innerHTML = rows.map(x=>`
+        <tr data-id="${x.id}">
+          <td>${formatDatetime(x.tanggal)}</td>
+          <td>${pillForJenis(x.jenis)}</td>
+          <td><b>${x.plat}</b></td>
+          <td>${x.nama ? x.nama : "<span class='muted'>-</span>"}</td>
+          <td>${x.paket}</td>
+          <td class="right"><b>${rupiah(x.harga)}</b></td>
+          <td class="right">${rupiah(x.uangDiterima || 0)}</td>
+          <td class="right">${rupiah(x.kembalian || 0)}</td>
+          <td>${pillForBayar(x.bayar)}</td>
+          <td>${x.status}</td>
+          <td>${x.catatan ? x.catatan : "<span class='muted'>-</span>"}</td>
+          <td><button class="btn-danger small" data-act="delete">🗑️ Hapus</button></td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("tr").forEach(tr=>{
+        const id = tr.dataset.id;
+        tr.querySelector('[data-act="delete"]').addEventListener("click", ()=> deleteTransaction(id));
+      });
+    }
+
+    q?.addEventListener("input", renderTable);
+
+    function updateStats(){
+      const totalCount = data.length;
+      const totalRevenue = data.filter(x=>x.status==="Selesai").reduce((a,b)=>a+Number(b.harga||0),0);
+
+      const todayYMD = toYMD(new Date());
+      const today = data.filter(x=>{
+        const d = new Date(x.tanggal);
+        return !isNaN(d) && toYMD(d) === todayYMD;
+      });
+
+      const todayCount = today.length;
+      const todayRevenue = today.filter(x=>x.status==="Selesai").reduce((a,b)=>a+Number(b.harga||0),0);
+
+      stTotalCount.textContent = totalCount;
+      stTotalRevenue.textContent = rupiah(totalRevenue);
+      stTodayCount.textContent = todayCount;
+      stTodayRevenue.textContent = rupiah(todayRevenue);
+    }
+
+    function updateReport(){
+      const todayYMD = toYMD(new Date());
+      const finishedToday = data.filter(x=>{
+        if(x.status!=="Selesai") return false;
+        const d = new Date(x.tanggal);
+        return !isNaN(d) && toYMD(d)===todayYMD;
+      });
+      rpCount.textContent = finishedToday.length;
+      rpRevenue.textContent = rupiah(finishedToday.reduce((a,b)=>a+Number(b.harga||0),0));
+    }
+
+    function exportXlsx(){
+      if(typeof XLSX === "undefined"){
+        alert("Library XLSX belum ke-load. Pastikan internet aktif saat membuka file ini.");
+        return;
+      }
+
+      const rows = [...data].reverse().map((x, idx)=>({
+        No: idx + 1,
+        ID: x.id,
+        Tanggal: formatDatetime(x.tanggal),
+        Jenis: x.jenis,
+        Plat: x.plat,
+        Nama: x.nama || "",
+        Paket: x.paket,
+        Harga: Number(x.harga || 0),
+        UangDiterima: Number(x.uangDiterima || 0),
+        Kembalian: Number(x.kembalian || 0),
+        Pembayaran: x.bayar,
+        Status: x.status,
+        Catatan: x.catatan || "",
+        CreatedAt: x.createdAt || ""
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 5 }, { wch: 36 }, { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 18 },
+        { wch: 18 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 10 },
+        { wch: 28 }, { wch: 24 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Transaksi");
+
+      const totalRevenue = data.filter(x=>x.status==="Selesai").reduce((a,b)=>a+Number(b.harga||0),0);
+      const totalCount = data.length;
+      const selesaiCount = data.filter(x=>x.status==="Selesai").length;
+
+      const summary = [
+        ["Ringkasan", ""],
+        ["Total transaksi", totalCount],
+        ["Total selesai", selesaiCount],
+        ["Total omzet (selesai)", totalRevenue],
+        ["Generated", new Date().toISOString()],
+      ];
+      const ws2 = XLSX.utils.aoa_to_sheet(summary);
+      ws2["!cols"] = [{ wch: 22 }, { wch: 28 }];
+      XLSX.utils.book_append_sheet(wb, ws2, "Ringkasan");
+
+      const now = new Date();
+      const filename = `data_steamwash_${toYMD(now)}_${pad2(now.getHours())}${pad2(now.getMinutes())}.xlsx`;
+      XLSX.writeFile(wb, filename);
+    }
+
+    btnExportXlsx.addEventListener("click", exportXlsx);
+    btnExportXlsx2?.addEventListener("click", exportXlsx);
+
+    btnResetForm.addEventListener("click", resetForm);
+    btnResetAll.addEventListener("click", ()=>{
+      if(!confirm("Reset semua data? Ini akan menghapus semua transaksi.")) return;
+      data = [];
+      saveData(data);
+      renderTable();
+      updateReport();
+      updateStats();
+      alert("Semua data sudah direset.");
+    });
+
+    // Start
+    initAllCustomSelects();
+    resetForm();
+    renderTable();
+    updateReport();
+    updateStats();
+    btnSimpan.addEventListener("click", addTransaction);
+  </script>
+</body>
+</html>
